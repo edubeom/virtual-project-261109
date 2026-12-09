@@ -36,3 +36,6 @@
 | M3 | 판별하기 (`hachiware_0245.jpg`) | 후보 이름, 점수 막대 3개, 상태·모델·처리 시간 |
 | M4 | 틀리는 그림 (`usagi_0270.png`) | 학습 기록과 같은 후보(치이카와)를 그대로 보여 줌 |
 | M5 | 그림이 아닌 파일 (`memo.txt`) | 미리보기 없음, 빨간 오류 문구와 이유 |
+| M6 | 가로로 아주 긴 그림 (`samples/test_wide_3x1_hachiware.jpg`) | 오류 없이 결과가 나옴 |
+| M7 | 위아래가 투명한 세로 그림 (`samples/test_tall_transparent_usagi.png`) | 투명 부분을 흰색으로 처리해 결과가 나옴 |
+| M8 | 캐릭터가 아닌 그림 (`samples/test_apple_not_character.png`) | 결과가 나오고, 화면에 '셋 다 아님'은 판단하지 않는다는 안내가 보임 |
