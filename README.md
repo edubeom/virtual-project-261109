@@ -55,6 +55,11 @@ python -m pytest -v -s tests        # 8개 모두 통과해야 함
 bash scripts/run_tests.sh           # 같은 실행 + results/ 에 출력 저장
 ```
 
+### 같은 공유기의 다른 기기에서 접속
+
+`bash scripts/install_service.sh`로 서버를 서비스(0.0.0.0:8000, 자동 시작)로 등록하고,
+Windows 쪽 포트는 WslRemoteSetup으로 엽니다. 순서는 [`docs/lan_access.md`](docs/lan_access.md).
+
 ## 결함 D-01 다시 보기
 
 처음 만든 웹(v1)은 그림을 128×128로 **강제로 늘였습니다.** 학습은 비율을 유지하고 흰 여백을 넣었습니다.
