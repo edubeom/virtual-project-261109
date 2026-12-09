@@ -10,8 +10,10 @@ WSL 포트 연결과 방화벽은 **WslRemoteSetup**(edubeom/wsl-remote-setup)�
 
 ## 1. 지금 열려 있는 포트 확인 (일반 PowerShell)
 
+WslRemoteSetup은 PATH에 등록되지 않으므로 설치 위치(`C:\Program Files\WslRemoteSetup\`)를 붙여 실행합니다. 다른 곳에 두었다면 그 경로로 바꿉니다.
+
 ```powershell
-WslRemoteSetup.exe ports list
+& "C:\Program Files\WslRemoteSetup\WslRemoteSetup.exe" ports list
 ```
 
 표에서 `외부 8000 → WSL 8000`이 있는지 봅니다. 8080이 있다면 그 줄이 WSL의 몇 번 포트로 연결되는지도 확인합니다.
@@ -26,7 +28,7 @@ WslRemoteSetup.exe ports list
 ## 2. 포트 열기 (관리자 PowerShell)
 
 ```powershell
-WslRemoteSetup.exe forward add-service --service vproject:8000:8000
+& "C:\Program Files\WslRemoteSetup\WslRemoteSetup.exe" forward add-service --service vproject:8000:8000
 ```
 
 형식은 `이름:외부포트:WSL포트`입니다. 같은 내부망에서만 들어올 수 있는 방화벽 규칙도 함께 만들어지고,
@@ -69,7 +71,7 @@ ipconfig | findstr IPv4
 | 증상 | 확인할 것 |
 | --- | --- |
 | PC 브라우저 `http://localhost:8000`도 안 열림 | WSL에서 `systemctl status virtual-project` |
-| PC에서는 되는데 휴대폰에서 안 열림 | `WslRemoteSetup.exe status`, Windows 네트워크 프로필이 "개인"인지, 휴대폰이 같은 Wi-Fi인지(게스트 Wi-Fi는 막힘) |
+| PC에서는 되는데 휴대폰에서 안 열림 | `& "C:\Program Files\WslRemoteSetup\WslRemoteSetup.exe" status`, Windows 네트워크 프로필이 "개인"인지, 휴대폰이 같은 Wi-Fi인지(게스트 Wi-Fi는 막힘) |
 | 재부팅 뒤 안 열림 | Windows에 로그인했는지 (WslRemoteSetup 기본은 로그인 후 접속), `WslRemoteSetup.exe status` |
 
 ## 주의
