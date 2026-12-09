@@ -31,12 +31,13 @@ cd ~
 git clone https://github.com/edubeom/virtual-project-261109.git
 cd virtual-project-261109
 
+sudo apt update && sudo apt install -y python3-venv   # 처음 한 번 (가상환경 도구)
 python3 -m venv .venv          # 이 프로젝트 전용 파이썬 환경
 source .venv/bin/activate      # 터미널을 새로 열 때마다 한 번
 pip install -r requirements.txt
 ```
 
-`python3 -m venv`에서 오류가 나면 `sudo apt install -y python3-venv`를 먼저 실행합니다.
+`ensurepip is not available` 오류가 나면 가상환경 도구가 없는 것입니다. `rm -rf .venv`로 반쯤 만들어진 폴더를 지우고, 오류 문구에 나온 패키지(예: `sudo apt install -y python3.12-venv`)를 설치한 뒤 `python3 -m venv .venv`부터 다시 실행합니다.
 
 ### 서버 켜기
 
