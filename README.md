@@ -57,8 +57,10 @@ bash scripts/run_tests.sh           # 같은 실행 + results/ 에 출력 저장
 
 ### 같은 공유기의 다른 기기에서 접속
 
-`bash scripts/install_service.sh`로 서버를 서비스(0.0.0.0:8000, 자동 시작)로 등록하고,
-Windows 쪽 포트는 WslRemoteSetup으로 엽니다. 순서는 [`docs/lan_access.md`](docs/lan_access.md).
+1. WSL: `bash scripts/install_service.sh` — 서버를 0.0.0.0:8000 서비스로 등록(자동 시작)
+2. Windows 관리자 PowerShell: `scripts\windows\setup_lan_access.ps1` — 포트포워딩, 방화벽(내부망만), 로그인 때 자동 재설정
+
+자세한 순서와 문제 해결은 [`docs/lan_access.md`](docs/lan_access.md).
 
 ## 결함 D-01 다시 보기
 
