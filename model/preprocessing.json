@@ -1,0 +1,9 @@
+{
+  "size": 128,
+  "channels": "RGB",
+  "padding": "white, centered",
+  "interpolation": "LANCZOS",
+  "rounding": "nearest, ties to even",
+  "normalization": "float32 / 255 once",
+  "version": "1"
+}

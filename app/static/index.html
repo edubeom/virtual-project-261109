@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>치이카와 캐릭터 판별 · 가상 프로젝트</title>
+<style>
+  /* 화면은 한 장으로 끝냅니다. 꾸밈보다 "무엇을 넣고 무엇을 받는지"가 잘 보이게 합니다. */
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#f6f8fa; --accent:#2f6feb; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .lead { color: var(--sub); margin: 0 0 24px; line-height: 1.6; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .step { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px; }
+  .drop { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .preview { width:160px; height:160px; border:1px dashed var(--line); border-radius:8px; display:flex;
+             align-items:center; justify-content:center; color:var(--sub); font-size:13px; overflow:hidden; background:#fff; }
+  .preview img { max-width:100%; max-height:100%; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:15px; cursor:pointer; }
+  button:disabled { background:#8c959f; cursor:default; }
+  .hint { color:var(--sub); font-size:13px; margin-top:8px; }
+  .answer { font-size:30px; font-weight:800; margin:4px 0 12px; }
+  .bar { display:grid; grid-template-columns: 80px 1fr 64px; gap:10px; align-items:center; margin:6px 0; font-size:15px; }
+  .track { height:14px; background:#eaeef2; border-radius:7px; overflow:hidden; }
+  .fill { height:100%; background:var(--accent); }
+  .meta { color:var(--sub); font-size:13px; margin-top:12px; line-height:1.7; }
+  .error { color:var(--bad); font-weight:700; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>치이카와 캐릭터 판별</h1>
+  <p class="lead">그림 한 장을 올리면 치이카와, 하치와레, 우사기 중 <b>가장 비슷한 후보</b>와 세 점수를 보여 줍니다.
+     판단은 가상 프로젝트에서 저장한 작은 CNN 모델(같은 predict 함수)이 합니다.</p>
+
+  <!-- 1. 입력: 파일 고르기와 미리보기 -->
+  <section class="card">
+    <div class="step">1 · 그림 고르기</div>
+    <div class="drop">
+      <div class="preview" id="preview">미리보기</div>
+      <div>
+        <input type="file" id="file" accept="image/png,image/jpeg" aria-label="그림 파일">
+        <div class="hint">PNG 또는 JPEG · 최대 2MB</div>
+        <p><button id="send" disabled>판별하기</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 결과: 서버가 돌려준 JSON을 사람이 읽는 모양으로 바꿔 보여 줌 -->
+  <section class="card hidden" id="result" aria-live="polite">
+    <div class="step">2 · 결과</div>
+    <div id="ok" class="hidden">
+      <div>가장 비슷한 후보</div>
+      <div class="answer" id="answer"></div>
+      <div id="bars"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div id="fail" class="hidden">
+      <div class="error">판별하지 못했습니다</div>
+      <div class="meta" id="reason"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// 화면이 하는 일은 세 가지뿐입니다: 파일 고르기 → 서버로 보내기 → 받은 결과 보여 주기.
+// 그림을 줄이거나 바꾸는 처리는 화면에서 하지 않습니다. (학습과 같은 처리를 서버의 predict가 합니다)
+const NAMES = { chiikawa: "치이카와", hachiware: "하치와레", usagi: "우사기" };
+const fileInput = document.getElementById("file");
+const sendButton = document.getElementById("send");
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  const box = document.getElementById("preview");
+  box.innerHTML = "미리보기";
+  sendButton.disabled = !file;
+  if (!file) return;
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(file);        // 고른 파일을 화면에만 보여 줌(서버로 아직 안 보냄)
+  img.alt = file.name;
+  img.onerror = () => { box.innerHTML = "미리보기 없음"; };   // 그림이 아닌 파일
+  box.innerHTML = "";
+  box.appendChild(img);
+});
+
+sendButton.addEventListener("click", async () => {
+  const form = new FormData();
+  form.append("image", fileInput.files[0]);   // API의 매개변수 이름(image)과 같아야 함
+  sendButton.disabled = true;
+  sendButton.textContent = "판별 중…";
+  try {
+    const response = await fetch("/api/predict", { method: "POST", body: form });
+    show(await response.json());
+  } catch (error) {
+    show({ status: "invalid_input", reason: "서버에 연결하지 못했습니다" });
+  } finally {
+    sendButton.disabled = false;
+    sendButton.textContent = "판별하기";
+  }
+});
+
+function show(data) {
+  document.getElementById("result").classList.remove("hidden");
+  const ok = data.status !== "invalid_input";
+  document.getElementById("ok").classList.toggle("hidden", !ok);
+  document.getElementById("fail").classList.toggle("hidden", ok);
+  if (!ok) {
+    document.getElementById("reason").textContent = data.reason;
+    return;
+  }
+  document.getElementById("answer").textContent = data.label_ko;
+  document.getElementById("bars").innerHTML = data.labels.map((key) => {
+    const pct = (data.scores[key] * 100).toFixed(1);
+    return `<div class="bar"><span>${NAMES[key]}</span>
+            <span class="track"><span class="fill" style="width:${pct}%;display:block"></span></span>
+            <span>${pct}%</span></div>`;
+  }).join("");
+  document.getElementById("meta").innerHTML =
+    `상태 ${data.status} · 세 캐릭터 중 가장 비슷한 후보이며 '셋 다 아님'은 판단하지 않습니다<br>` +
+    `모델 ${data.model_version} · 서버 처리 ${data.elapsed_ms}ms`;
+}
+</script>
+</body>
+</html>

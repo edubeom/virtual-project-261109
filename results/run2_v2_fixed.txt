@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/virtual-project-261109
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 8 items
+
+tests/integration/test_flow.py::test_I1_screen_to_api_flow PASSED
+tests/integration/test_flow.py::test_I2_web_matches_training_record 
+[I2] 15장 비교 · 점수가 다른 그림 0장 · 후보가 바뀐 그림 0장 · 최대 차이 0.0000
+PASSED
+tests/integration/test_flow.py::test_I3_latency 
+[I3] 300회 · 오류 0건 · p50 3.3ms · p95 4.6ms
+PASSED
+tests/unit/test_units.py::test_U1_prepare_image_keeps_ratio_and_white_padding PASSED
+tests/unit/test_units.py::test_U2_bundle_rejects_mismatched_labels PASSED
+tests/unit/test_units.py::test_U3_predict_output_format PASSED
+tests/unit/test_units.py::test_U4_same_image_same_scores PASSED
+tests/unit/test_units.py::test_U5_check_upload_reasons PASSED
+
+============================== 8 passed in 1.85s ===============================

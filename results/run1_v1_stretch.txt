@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/virtual-project-261109
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 8 items
+
+tests/integration/test_flow.py::test_I1_screen_to_api_flow PASSED
+tests/integration/test_flow.py::test_I2_web_matches_training_record 
+[I2] 15장 비교 · 점수가 다른 그림 13장 · 후보가 바뀐 그림 0장 · 최대 차이 0.1841
+FAILED
+tests/integration/test_flow.py::test_I3_latency 
+[I3] 300회 · 오류 0건 · p50 4.4ms · p95 7.1ms
+PASSED
+tests/unit/test_units.py::test_U1_prepare_image_keeps_ratio_and_white_padding PASSED
+tests/unit/test_units.py::test_U2_bundle_rejects_mismatched_labels PASSED
+tests/unit/test_units.py::test_U3_predict_output_format PASSED
+tests/unit/test_units.py::test_U4_same_image_same_scores PASSED
+tests/unit/test_units.py::test_U5_check_upload_reasons PASSED
+
+=================================== FAILURES ===================================
+_____________________ test_I2_web_matches_training_record ______________________
+
+    def test_I2_web_matches_training_record():
+        record = pd.read_csv(ROOT / "reference/test_predictions.csv", encoding="utf-8-sig")
+        split = pd.read_csv(ROOT / "reference/test_split.csv", encoding="utf-8-sig")
+        table = split.merge(record, on="source_id")                         # 파일 경로 ↔ 기록된 점수
+    
+        dataset = os.environ.get("DATASET_DIR")
+        if dataset:                                                         # 전체 200장
+            rows = [(Path(dataset) / p, r) for p, r in zip(table.relative_path, table.itertuples())]
+        else:                                                               # 저장소에 넣어 둔 15장
+            names = {p.name: p for p in FIXTURES}
+            rows = [(names[Path(p).name], r) for p, r in zip(table.relative_path, table.itertuples())
+                    if Path(p).name in names]
+    
+        diffs, label_changed = [], 0
+        for path, rec in rows:
+            web = post_image(path).json()
+            diffs.append(max(abs(web["scores"][k] - getattr(rec, k)) for k in LABELS))
+            label_changed += web["top_candidate"] != rec.prediction
+        diffs = np.array(diffs)
+        n_diff = int((diffs > 1e-5).sum())
+        print(f"\n[I2] {len(rows)}장 비교 · 점수가 다른 그림 {n_diff}장 · 후보가 바뀐 그림 {label_changed}장 · 최대 차이 {diffs.max():.4f}")
+>       assert n_diff == 0 and label_changed == 0
+E       assert (13 == 0)
+
+tests/integration/test_flow.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_flow.py::test_I2_web_matches_training_record - ...
+========================= 1 failed, 7 passed in 2.02s ==========================

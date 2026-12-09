@@ -1,0 +1,10 @@
+# 서비스 실행
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+numpy>=2.0
+pillow>=10.0
+# 테스트
+pytest>=8.0
+httpx>=0.27
+pandas>=2.0

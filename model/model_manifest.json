@@ -1,0 +1,10 @@
+{
+  "model_type": "cnn",
+  "labels": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "file": "weights.npz",
+  "version": "split_700_100_200_v1"
+}
